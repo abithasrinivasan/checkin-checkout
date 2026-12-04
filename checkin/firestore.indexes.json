@@ -1,0 +1,22 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "visitRecords",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "visitorId", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "visitRecords",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "entryStatus", "order": "ASCENDING" },
+        { "fieldPath": "updatedAt", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
+

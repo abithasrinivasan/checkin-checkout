@@ -1,0 +1,24 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSecurityOrAdmin() {
+      return request.auth != null && 
+        (request.auth.token.role == 'SECURITY' || request.auth.token.role == 'ADMIN');
+    }
+
+    // Visitor face snapshots
+    match /visitors/{visitorId}/{allPaths=**} {
+      // Allow upload during registration (max 2 MB, JPEG/PNG only)
+      allow create: if request.resource.size < 2 * 1024 * 1024 &&
+                       request.resource.contentType.matches('image/(jpeg|png)');
+
+      // Allow reads only to security personnel or authenticated visitor
+      allow read: if isSecurityOrAdmin() || (request.auth != null && request.auth.uid == visitorId);
+
+      // Only security/admin or lifecycle cron can delete
+      allow delete: if isSecurityOrAdmin();
+    }
+  }
+}
+

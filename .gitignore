@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+coverage/
+**/coverage/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local development & temporary artifacts
+*.local
+*.log
+logs/
+.cache/
+.temp/
+**/supabase/.temp/
+scratch/
+**/scratch/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Credentials & certificates
+service-account.json
+**/service-account.json
+*.pem
+*.key
+*.p12
+*.pfx

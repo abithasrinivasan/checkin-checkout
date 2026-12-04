@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isSecurityOrAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.role == 'SECURITY' || 
+         request.auth.token.role == 'GUARD' || 
+         request.auth.token.role == 'HEAD_SECURITY' || 
+         request.auth.token.role == 'ADMIN');
+    }
+
+    // 1. Visitors Collection
+    // Public can create new visitor records with pending status.
+    // Only Security staff can read and update.
+    match /visitors/{visitorId} {
+      allow create: if request.resource.data.visitorId == visitorId &&
+                       request.resource.data.fullName is string &&
+                       request.resource.data.phone is string;
+      allow read: if isSecurityOrAdmin() || 
+                     (request.auth != null && request.auth.uid == visitorId);
+      allow update, delete: if isSecurityOrAdmin();
+    }
+
+    // 2. Visitor Groups Collection
+    match /visitorGroups/{groupId} {
+      allow create: if request.resource.data.groupId == groupId &&
+                       request.resource.data.leaderName is string;
+      allow read: if isSecurityOrAdmin();
+      allow update, delete: if isSecurityOrAdmin();
+    }
+
+    // 3. Visit Records Collection
+    match /visitRecords/{visitId} {
+      // Public can register an entry record in 'registered' status
+      allow create: if request.resource.data.entryStatus == 'registered' ||
+                       request.resource.data.status == 'PENDING';
+      // Only Security/Admin can approve, reject, or check in
+      allow read: if isSecurityOrAdmin();
+      allow update: if isSecurityOrAdmin();
+      allow delete: if false; // Visit records must never be deleted
+    }
+
+    // 4. Security Users Collection
+    match /securityUsers/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && request.auth.token.role == 'ADMIN';
+    }
+
+    // 5. Audit Logs (Immutable security ledger)
+    match /auditLogs/{logId} {
+      allow read: if isSecurityOrAdmin();
+      allow create: if isSecurityOrAdmin();
+      allow update, delete: if false; // Strictly immutable audit trail
+    }
+  }
+}
+
